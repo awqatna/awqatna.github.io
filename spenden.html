@@ -2389,6 +2389,7 @@ fetch(SB + '/rest/v1/rpc/donate_info', { method: 'POST', headers: { apikey: KEY,
   if (!d) throw 0; if (d.iban && !ibanOk(d.iban)) d.iban = null; D = d; $('kn').textContent = d.name || ''; $('ki').textContent = (d.iban || '').replace(/(.{4})/g, '$1 ').trim(); var g = +d.goal || 200000, s = Math.max(0, +d.got || 0), l = Math.max(0, g - s);
   $('left').textContent = eur(l || g); $('lt').innerHTML = l ? 'fehlen noch <span lang="ar" dir="rtl">المتبقي</span>' : 'Ziel erreicht, alhamdulillah <span lang="ar" dir="rtl">اكتمل المبلغ، الحمد لله</span>';
   $('bar').style.width = Math.min(100, s / g * 100) + '%'; $('got').innerHTML = '<bdi>' + eur(s) + '</bdi> von <bdi>' + eur(g) + '</bdi>';
+  if (d.got == null) { $('left').textContent = eur(g); $('lt').innerHTML = 'Unser Ziel <span lang="ar" dir="rtl">هدفنا</span>'; $('bar').parentNode.hidden = $('got').hidden = true; $('bar').parentNode.style.display = 'none'; }
   var can = (d.iban && d.name) || (d.paypal && ppLink(d.paypal, 10)); $('w').hidden = !!(can && IMPRESSUM); $('pay').hidden = !can; draw();
 }).catch(function () { $('w').hidden = false; $('w').innerHTML = '<p>Die Seite konnte die Daten nicht laden. Bitte neu öffnen.</p><p lang="ar" dir="rtl">تعذّر تحميل البيانات. أعد فتح الصفحة.</p>'; });
 })();
