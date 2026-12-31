@@ -2622,7 +2622,7 @@ function pageAdd() {
   F = { amt: 50, fund: F.fund, anon: false, donor: null, method: 'cash', paid: true }; fit(); chips(); drawRcp();
   var h;
   $('nm').oninput = function () { F.donor = null; $('sug').innerHTML = ''; clearTimeout(h); if (/[\u0600-\u06ff]/.test(this.value)) $('lt').hidden = false; var q = this.value.trim().replace(/[%*,()]/g, ''); if (q.length < 2) return;
-    h = setTimeout(function () { api('/rest/v1/donors?select=id,name,times&mosque_id=eq.' + me.id + '&name=ilike.' + encodeURIComponent('*' + q + '*') + '&limit=3').then(function (r) {
+    h = setTimeout(function () { rpc('donor_find', { p_mosque: me.id, p_q: q }).catch(function () { return api('/rest/v1/donors?select=id,name,times&mosque_id=eq.' + me.id + '&name=ilike.' + encodeURIComponent('*' + q + '*') + '&limit=3'); }).then(function (r) {
       if (!$('sug') || $('nm').value.trim().replace(/[%*,()]/g, '') !== q) return;
       $('sug').innerHTML = r.map(function (d) { return '<button type="button" class="sug" data-donor="' + d.id + '" data-name="' + esc(d.name) + '"><bdi>' + esc(d.name) + '</bdi> · ' + d.times + ' × · ' + t('same') + '</button>'; }).join(''); }).catch(oops); }, 300); };
   $('anon').onchange = function () { setAnon(this.checked); };
