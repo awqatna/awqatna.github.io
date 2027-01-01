@@ -71,10 +71,10 @@ function load() {
   fetch(SB + "/rest/v1/rpc/" + (key ? "sealed_receipt_get" : "receipt_get"), { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_token: k }) })
     .then(function (r) { if (!r.ok) throw r; return r.text(); }).then(function (x) { return x ? JSON.parse(x) : null; }).then(function (d) {
       if (!d) return msg("Zu diesem Code gibt es keinen Beleg.", "لا يوجد وصل لهذا الرمز.");
-      if (key) { var c = null; try { c = AWC.open(AWC.dec(key), d.box, "r"); } catch (e) {} if (!c) return msg("Dieser Link ist unvollständig. Bitte den Code noch einmal scannen.", "الرابط ناقص. صوّر الرمز مرة أخرى."); d.amount = c.amt; d.first_amount = d.changed ? null : c.amt; d.fund = c.fund; d.method = c.method; }
+      if (key) { var c = null; try { c = AWC.open(AWC.dec(key), d.box, "r"); } catch (e) {} if (!c) return msg("Dieser Link ist unvollständig. Bitte den Code noch einmal scannen.", "الرابط ناقص. صوّر الرمز مرة أخرى."); d.amount = c.amt; d.first_amount = d.changed ? null : c.amt; d.fund = c.fund; d.fn = c.fn; d.method = c.method; }
       m.className = d.valid ? "" : "bad";
       m.innerHTML = '<div class="st"><span>' + (d.valid ? "Eingetragen" : "Storniert") + "</span>" + ar(d.valid ? "مسجَّل" : "ملغى") + '</div><div class="pa"><h1 dir="auto">' + esc(d.mosque) + '</h1><div class="amt">' + eur(d.amount) + "</div><dl>"
-        + row("Zweck", two(FUND[d.fund]), "الغرض") + row("Zahlung", two(PAY[d.method]), "الدفع")
+        + row("Zweck", two(d.fn && d.fn[0] ? d.fn : FUND[d.fund] || ["Spende", "تبرع"]), "الغرض") + row("Zahlung", two(PAY[d.method]), "الدفع")
         + row("Datum", new Date(d.date).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }), "التاريخ") + row("Beleg-Nr.", esc(d.no), "رقم الوصل") + "</dl></div>"
         + (d.valid && d.first_amount === null ? '<p class="ch">Der Betrag wurde nach der Eintragung geändert. Bei Fragen bitte an die Moschee wenden.</p><p class="ch" lang="ar" dir="rtl">تغيّر المبلغ بعد التسجيل. اسأل المسجد إن كان عندك سؤال.</p>' : d.valid && +d.amount !== +d.first_amount ? '<p class="ch">Betrag geändert. Beim Ausstellen: ' + eur(d.first_amount) + '</p><p class="ch" lang="ar" dir="rtl">تغيّر المبلغ. عند إصدار الوصل كان: <bdi dir="ltr">' + eur(d.first_amount) + "</bdi></p>" : "")
         + (d.valid ? "" : '<p class="ch">Diese Spende wurde gelöscht. Bitte die Moschee fragen, wenn du bezahlt hast.</p><p class="ch" lang="ar" dir="rtl">حُذف هذا التبرع. إن كنت قد دفعت فاسأل المسجد.</p>')
